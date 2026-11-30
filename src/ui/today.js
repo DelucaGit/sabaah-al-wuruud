@@ -2,7 +2,7 @@
 // next prayer and a countdown (the middle of the night and the last third
 // are markers on that ring), the five prayer times plus Shurooq, and a
 // reflection verse with its tafsir from the last memorized page. A button on
-// the card, or pulling the page down, loads another verse from any memorized page.
+// the card, or pulling the page down, loads another verse from that same page.
 import './today.css';
 import './prayer-dial.css';
 import { store } from '../adapters/storage.js';
@@ -219,7 +219,7 @@ export function render(view) {
     });
   }
 
-  /** Replaces the verse with a different one from the memorized pages. */
+  /** Replaces the verse with a different one from the last memorized page. */
   function showAnotherVerse() {
     const { progress } = store.get();
     const upTo = progress.memorizedUpTo;
