@@ -9,6 +9,7 @@ import { store } from '../adapters/storage.js';
 import { nextPrayer, getNightTimes, getCurrentNight } from '../core/prayer.js';
 import { pickReflectionVerse, pickAnotherVerse } from '../core/memorization.js';
 import { timeLeftInWindow } from '../core/dial.js';
+import { hideUnsupportedSigns } from '../core/quran-text.js';
 import { tap } from '../adapters/haptics.js';
 import { navigate } from '../router.js';
 import { esc, icon } from './kit.js';
@@ -142,7 +143,7 @@ function verseHtml(verse, surahs, tafsir) {
   const surah = surahs.find((x) => x.number === verse.s);
   const tafsirText = tafsir[`${verse.s}:${verse.a}`] ?? '';
   return reflectionShell(`${REFLECTION_LABEL} · page ${verse.page}`, `
-    <p class="today-reflect__ayah font-quran" lang="ar" dir="rtl">${esc(verse.text)}</p>
+    <p class="today-reflect__ayah font-quran" lang="ar" dir="rtl">${esc(hideUnsupportedSigns(verse.text))}</p>
     <p class="today-reflect__ref" lang="ar" dir="rtl">سورة ${esc(surah ? surah.nameAr : verse.s)} · آية ${esc(verse.a.toLocaleString('ar-EG'))}</p>
     <h2 class="today-reflect__tafsir-title" lang="ar" dir="rtl">التفسير الميسر</h2>
     <p class="today-reflect__tafsir font-adhkar" lang="ar" dir="rtl">${esc(tafsirText)}</p>`);
