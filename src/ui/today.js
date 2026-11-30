@@ -1,4 +1,4 @@
-// Today screen: date (Gregorian + Hijri), greeting, a prayer dial with the
+// Today screen: date, greeting, a prayer dial with the
 // next prayer and a countdown (the middle of the night and the last third
 // are markers on that ring), the five prayer times plus Shurooq, and a
 // reflection verse with its tafsir from the last memorized page. A button on
@@ -52,22 +52,13 @@ function reflectionFor(progress, pages) {
 
 // --- pure HTML builders ------------------------------------------------------
 
-/** "Thursday, November 12" plus the Hijri date, in the prayer location's zone. */
+/** "Thursday, November 12", in the prayer location's zone. */
 function dateHtml(now, settings) {
   const { timeZone } = prayerLocation(settings);
-  const zone = timeZone ? { timeZone } : {};
   const greg = new Intl.DateTimeFormat('en-US', {
-    weekday: 'long', day: 'numeric', month: 'long', ...zone,
+    weekday: 'long', day: 'numeric', month: 'long', ...(timeZone ? { timeZone } : {}),
   }).format(now);
-  let hijri = '';
-  try {
-    hijri = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {
-      day: 'numeric', month: 'long', year: 'numeric', ...zone,
-    }).format(now);
-  } catch {
-    // Islamic calendar not available in this browser: show the weekday only.
-  }
-  return `<b>${esc(greg)}</b>${hijri ? `<span>${esc(hijri)}</span>` : ''}`;
+  return `<b>${esc(greg)}</b>`;
 }
 
 /** The current next prayer, or null when it cannot be computed. */
