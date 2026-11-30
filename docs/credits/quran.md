@@ -34,6 +34,16 @@ byte-identical output.
   whitespace, but Tanzil's `ar.muyassar` contains neither, so every entry is
   identical to the source.
 
+## What the app hides when it shows a verse
+
+The data above is not changed. When Today shows a reflection verse,
+`hideUnsupportedSigns` in `src/core/quran-text.js` leaves out three signs that
+the bundled KFGQPC Uthmanic Hafs font cannot draw (it shows each as a large
+ring beside the word): U+06DF, the small rounded zero over a silent alif
+(3,988 times), U+06E3 (once) and U+06EB (once). The verse is shown only as
+context for its tafsir, on pages already memorized, so these signs are hidden
+rather than repositioned (issue #61). Check this again if the font changes.
+
 ## Tanzil Quran text copyright notice
 
 Quran text in this app comes from the Tanzil Project, <https://tanzil.net>
