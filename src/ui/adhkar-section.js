@@ -1,5 +1,5 @@
 // Adhkar reader (#/adhkar/:section): one dhikr per full-height snap card,
-// starred adhkar first, then book order. A normal dhikr is ticked off with
+// starred adhkar first; within that, 3x adhkar first, then book order. A normal dhikr is ticked off with
 // "Next"; a 100× dhikr counts taps anywhere on its card. Reading everything
 // marks the section done. Daily state (counters, done) is saved through the
 // store and starts fresh each day.

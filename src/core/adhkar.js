@@ -1,13 +1,25 @@
-// Pure logic for the adhkar lists: starred (pinned) ordering and the 100× counter.
+// Pure logic for the adhkar lists: starred (pinned) and 3x-first ordering and the 100× counter.
 // Dhikr shape (see the adhkar data): { id, arabic, repeat, virtue?, source? }.
 
 /** The only repeat count that gets a tap counter. */
 export const COUNTER_REPEAT = 100;
 
+/** Adhkar recited this many times come first in their group (Aisha's wish). */
+export const FIRST_REPEAT = 3;
+
+/** Stable reorder: the 3x adhkar first, everything else after, each in book order. */
+function thriceFirst(list) {
+  return [
+    ...list.filter((dhikr) => dhikr.repeat === FIRST_REPEAT),
+    ...list.filter((dhikr) => dhikr.repeat !== FIRST_REPEAT),
+  ];
+}
+
 /**
  * Split a section into pinned and unpinned adhkar.
- * Both groups keep the original book order; pinned IDs not in the list are ignored.
- * @param {Array<{id: string}>} list adhkar in book order
+ * Within each group the 3x adhkar come first, then the rest; both parts keep
+ * the original book order. Pinned IDs not in the list are ignored.
+ * @param {Array<{id: string, repeat?: number}>} list adhkar in book order
  * @param {string[]} pinnedIds
  * @returns {{ pinned: Array, rest: Array }}
  */
@@ -18,7 +30,7 @@ export function orderAdhkar(list, pinnedIds) {
   for (const dhikr of list) {
     (pinnedSet.has(dhikr.id) ? pinned : rest).push(dhikr);
   }
-  return { pinned, rest };
+  return { pinned: thriceFirst(pinned), rest: thriceFirst(rest) };
 }
 
 /**
