@@ -128,13 +128,20 @@ describe('pickAnotherVerse', () => {
     }
   });
 
-  it('reaches every other verse on all memorized pages, and nothing beyond', () => {
+  it('reaches every other verse on the last memorized page, and nothing from earlier pages', () => {
     const seen = new Set();
     for (let i = 0; i < 100; i += 1) {
       const v = pickAnotherVerse({ memorizedUpTo: 2 }, pages, { s: 2, a: 3 }, () => i / 100);
       seen.add(`${v.page}:${v.s}:${v.a}`);
     }
-    expect([...seen].sort()).toEqual(['1:1:1', '1:1:2', '2:2:1', '2:2:2', '2:2:4']);
+    expect([...seen].sort()).toEqual(['2:2:1', '2:2:2', '2:2:4']);
+  });
+
+  it('stays on the last memorized page when that page has a single verse', () => {
+    for (const r of rolls) {
+      expect(pickAnotherVerse({ memorizedUpTo: 3 }, pages, { s: 2, a: 5 }, () => r))
+        .toEqual({ s: 2, a: 5, text: 'p3-only', page: 3 });
+    }
   });
 
   it('returns the same verse when it is the only one', () => {

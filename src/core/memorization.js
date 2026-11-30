@@ -48,13 +48,14 @@ export function pickReflectionVerse(progress, pages, rng = Math.random) {
 }
 
 /**
- * Another random ayah `{ s, a, text, page }` from all memorized pages (1 to
- * memorizedUpTo), different from `current` unless it is the only one. null
- * when nothing is memorized.
+ * Another random ayah `{ s, a, text, page }` from page memorizedUpTo (the
+ * same page as pickReflectionVerse), different from `current` unless it is
+ * the only one on that page. null when nothing is memorized.
  */
 export function pickAnotherVerse(progress, pages, currentVerse, rng = Math.random) {
-  const all = (pages ?? []).slice(0, current(progress)).flatMap((ayahs, i) =>
-    (ayahs ?? []).map(({ s, a, text }) => ({ s, a, text, page: i + 1 })));
+  const page = current(progress);
+  if (page === 0) return null;
+  const all = (pages?.[page - 1] ?? []).map(({ s, a, text }) => ({ s, a, text, page }));
   const others = all.filter((v) => !currentVerse || v.s !== currentVerse.s || v.a !== currentVerse.a);
   const from = others.length > 0 ? others : all;
   if (from.length === 0) return null;
