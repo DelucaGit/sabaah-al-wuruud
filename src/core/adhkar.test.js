@@ -12,16 +12,26 @@ const morning = [
 const ids = (list) => list.map((d) => d.id);
 
 describe('orderAdhkar', () => {
-  it('puts pinned adhkar first and keeps book order in both groups', () => {
+  it('puts pinned adhkar first, 3x adhkar first within each group, otherwise book order', () => {
     const { pinned, rest } = orderAdhkar(morning, ['morning-04', 'morning-02']);
     expect(ids(pinned)).toEqual(['morning-02', 'morning-04']);
-    expect(ids(rest)).toEqual(['morning-01', 'morning-03', 'morning-05']);
+    expect(ids(rest)).toEqual(['morning-05', 'morning-01', 'morning-03']);
   });
 
-  it('returns everything in rest when nothing is pinned', () => {
+  it('puts 3x adhkar first within the pinned group too', () => {
+    const { pinned } = orderAdhkar(morning, ['morning-01', 'morning-05']);
+    expect(ids(pinned)).toEqual(['morning-05', 'morning-01']);
+  });
+
+  it('returns everything in rest, 3x adhkar first, when nothing is pinned', () => {
     const { pinned, rest } = orderAdhkar(morning, []);
     expect(pinned).toEqual([]);
-    expect(ids(rest)).toEqual(ids(morning));
+    expect(ids(rest)).toEqual(['morning-02', 'morning-05', 'morning-01', 'morning-03', 'morning-04']);
+  });
+
+  it('keeps book order for a section with no 3x adhkar', () => {
+    const travel = [{ id: 't-1', repeat: 1 }, { id: 't-2', repeat: 1 }, { id: 't-3', repeat: 7 }];
+    expect(ids(orderAdhkar(travel, []).rest)).toEqual(['t-1', 't-2', 't-3']);
   });
 
   it('ignores unknown pinned IDs', () => {
