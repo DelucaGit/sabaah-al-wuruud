@@ -1,0 +1,24 @@
+name: Tell the portfolio about a merge
+
+on:
+  pull_request:
+    types:
+      - closed
+
+jobs:
+  notify:
+    if: github.event.pull_request.merged == true && github.event.pull_request.base.ref == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Send a dispatch to the portfolio
+        env:
+          GH_TOKEN: ${{ secrets.BUILD_LOG_TOKEN }}
+          SOURCE_REPOSITORY: ${{ github.repository }}
+          SOURCE_PULL_REQUEST: ${{ github.event.pull_request.number }}
+        run: |
+          gh api repos/DelucaGit/my_portfolio_website/dispatches \
+            -f event_type=build-log-merge \
+            -f "client_payload[repository]=$SOURCE_REPOSITORY" \
+            -F "client_payload[pull_request]=$SOURCE_PULL_REQUEST"
