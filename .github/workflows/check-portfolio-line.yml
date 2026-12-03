@@ -1,0 +1,40 @@
+name: Check the portfolio line
+
+# The portfolio's build log shows each merged pull request as one line. It takes
+# that line from a "Portfolio: ..." line in the description, written in Swedish,
+# and falls back to the title. This check fails while the line is missing, so
+# every merge reads well on the portfolio.
+
+on:
+  pull_request:
+    types:
+      - opened
+      - edited
+      - reopened
+      - synchronize
+
+jobs:
+  check:
+    if: github.event.pull_request.base.ref == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+
+    steps:
+      - name: Look for the Portfolio line
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          line=$(printf '%s\n' "$BODY" | tr -d '\r' | sed -n 's/^Portfolio:[[:space:]]*//p' | head -n 1 | sed 's/[[:space:]]*$//')
+
+          if [ -z "$line" ]; then
+            echo "::error::Add a line to the end of the description: Portfolio: <one short sentence in Swedish>"
+            echo "For example: Portfolio: Visa en karta till Arabyvallen på kontaktsidan"
+            exit 1
+          fi
+
+          case "$line" in
+            *.) echo "::warning::The portfolio line ends with a full stop. The other lines do not." ;;
+          esac
+
+          echo "The portfolio will show: $line"
+          echo "The portfolio will show: **$line**" >> "$GITHUB_STEP_SUMMARY"
